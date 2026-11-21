@@ -24,9 +24,14 @@ base="$(pwd -P)" || {
 parent="$(dirname "$base")"
 
 if ! target="$(realpath -- "$rel_path")"; then
-  echo "Error: file does not exist or cannot be resolved" >&2
+  echo "Error: directory does not exist or cannot be resolved" >&2
   exit 1
 fi
+if [[ -e "$target" ]]; then
+  echo "Error: target must NOT exist" >&2
+  exit 1
+fi
+
 
 case "$(basename "$target")" in
   .env|.env.*|*.env)
@@ -49,11 +54,6 @@ done
 
 if [[ "$allowed" != true ]]; then
   echo "Error: path is outside the allowed directories" >&2
-  exit 1
-fi
-
-if [[ -e "$target" ]]; then
-  echo "Error: target must NOT exist" >&2
   exit 1
 fi
 
