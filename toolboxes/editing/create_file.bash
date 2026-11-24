@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Description: Create new text file.
+# Description: Create new text file (file must not exist).
 # Param: path - File path to create [string] [required]
 # Param: new_text - Exact file text [string] [required]
 
