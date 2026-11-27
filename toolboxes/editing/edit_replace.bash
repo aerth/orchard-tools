@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Description: Replace one text block in a file, allowing whitespace differences.
+# Description: Edit a text file, by search and replace. Only one change will be made. Use smallest old_text possible.
 # Param: path - Existing file path to edit [string] [required]
-# Param: old_text - Text to find; whitespace runs match flexibly [string] [required]
-# Param: new_text - Replacement text [string] [required]
+# Param: old_text - Smallest Possible Chunk of Unique Text to search (will be removed); [string] [required]
+# Param: new_text - Replacement text (will replace old_text) [string] [required]
 
 set -u
 
