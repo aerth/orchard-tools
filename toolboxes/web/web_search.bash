@@ -34,17 +34,24 @@ response=$(
 		-H "Accept: application/json" \
 		-H "X-Subscription-Token: ${BRAVE_API_KEY}" \
 		--data-urlencode "q=$QUERY" \
-		-d "count=$COUNT"
+		-d "count=$COUNT" 2>/dev/null
 )
+exitcode=$?
 
+# parse the http_code
 code=$(echo "$response" | tail -n1)
 body=$(echo "$response" | sed '$d' | jq)
 
-# 6. Handle errors
 [[ "$code" -ge 400 ]] && {
 	echo "Error ($code): $body" >&2
 	exit 1
 }
-
-# 7. Output results
+[[ $exitcode -ne 0 ]] && {
+  echo "Error: exit code $exitcode"
+}
+[[ -n $body ]] || {
+  exit 0
+}
+echo "Results for $QUERY"
 echo "$body" | jq .web.results | jq '.[]' | jq '{title, url, description}'
+echo -e "\n\nIf the results are not relevant, use a different query or search operators."
