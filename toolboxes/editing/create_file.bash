@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Description: Create new text file (file must not exist).
+# Description: Create new text file
 # Param: path - File path to create [string] [required]
 # Param: new_text - Exact file text [string] [required]
 
@@ -28,8 +28,12 @@ if ! target="$(realpath -- "$rel_path")"; then
   exit 1
 fi
 if [[ -e "$target" ]]; then
-  echo "Error: target must NOT exist" >&2
-  exit 1
+  filesize=$(wc -c < "$target") || exit 3
+  # allow for rewriting empty files
+  if [[ $filesize -gt 2 ]]; then
+    echo "Error: the file ${target@Q} already exists. You must use a different tool for editing files that exist. Read the file first." >&2
+    exit 1
+  fi
 fi
 
 
