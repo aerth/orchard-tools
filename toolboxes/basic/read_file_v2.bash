@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Description: Read file text (with line numbers, uses bat)
+# Description: Read a text file (with line numbers, uses bat)
 # Param: path - Path to file to read [string] [required]
 # Param: line_range - Lines to read ("30:40" or ":40" or "40:") [string] [optional]
 if [[ $# -lt 1 || -z "$1" ]]; then
@@ -50,28 +50,32 @@ if [[ "$allowed" != true ]]; then
 fi
 
 test -e "${rel_path}" || {
-  echo "There is no file at that path."
-  base=$(basename "${rel_path}")
-  find . \( -path "*/.git" -o -path "*/bin" -o -path "*/tmp" -o -path "*/private" \) -prune -o \( -type f -name "$base" -print \) \
-  | grep -n . && \
-  echo 'Try one of the above paths.' || {
-	echo "There is no files named ${base@Q} in the current directory or any subdirectories."
-  }
-  exit 0
+	echo "There is no file at that path."
+	base=$(basename "${rel_path}")
+	if find . \( -path "*/.git" -o -path "*/bin" -o -path "*/tmp" -o -path "*/private" \) -prune -o \( -type f -name "$base" -print \) |
+		grep -n . && echo 'Try one of the above paths.'; then
+		echo
+	elif find . \( -path "*/.git" -path "*/private" \) -prune -o \( -type f -name "$base" -print \) |
+		grep -n . && echo 'Try one of the above paths.'; then
+		echo
+	else
+		echo "There is no files named ${base@Q} in the current directory or any subdirectories."
+	fi
+	exit 0
 }
 echo -n "Contents of file ${rel_path@Q} (with line numbers)"
 if [[ -n "$line_range" ]]; then
 	args+=(-r "$line_range")
 	echo -n " Line range ${line_range@Q}"
 	echo
-    echo ================
-	cat -n "$target" | sed -n "$(echo $line_range | tr ':' ',')p"
-    echo ================
+	echo ================
+	cat -n "$target" | sed -n "$(echo "$line_range" | tr ':' ',')p"
+	echo ================
 else
 	echo -n " Showing all lines ($(wc -l "$target" | awk '{print $1}'))"
 	echo
-    echo ================
+	echo ================
 	cat -n "$target"
-    echo ================
+	echo ================
 fi
 #bat "${args[@]}" "$target"
