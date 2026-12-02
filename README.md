@@ -30,13 +30,11 @@ If you want, run with only a subset of tools:
 
 ```bash
 export ORCHARD_TOOLS=~/src/otools
-orchard-tui --tool read_file_v2,find_file,grep,edit_replace,apply_patch_id -thread 9
+orchard-tui --tool read_file_v2,find_file,grep,edit_replace,apply_patch_id
 ```
 
 
-## dot env files
-
-
+## toolboxes
 
 Run orchard-tui using this toolbox, using a database for persistence:
 
@@ -64,7 +62,11 @@ Bot: _The first message in the database was: "Read /tmp/chat.db and tell me what
 
 ## runtime customization
 
+## dot env files
+
 You can put a NON-EMPTY `.env` file in each of the toolbox inner-directories. This will isolate each toolbox's API secrets or other variables.
+
+Useful for API keys, HTTP_PROXY,ALL_PROXY,NO_PROXY, or any other variable you might want to keep out of the git tree.
 
 ## adding tools
 
@@ -101,3 +103,13 @@ python -m venv .venv
 
 [This toolbox repository](https://github.com/aerth/orchard-tools) might change, and tool scripts might be added or removed.
 Clone and write tool scripts to make your own stable toolbox, with tools for your specific workflows.
+
+## Contributing
+
+There are many improvements that can be made to each of the scripts here.
+And many tools that should exist but currently do not.
+
+Fork on your github, create Pull Request, keep it rebased.
+
+New tools should be in ./disabled/ if the tool requires API keys or other initialization before usage.
+
