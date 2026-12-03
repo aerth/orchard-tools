@@ -1,9 +1,13 @@
 #!/bin/env lua
--- Description: Run a request through a sub-agent and capture the output.
--- Param: thread_id - The ID of the sub-sgent conversation thread [string] [optional]
--- Param: prompt_text - The prompt to send to orchard-io [string] [optional]
-local thread_id = arg[1] or "e8d6ed78-300e-4530-9a48-21d817ac5f57"
-local prompt_text = arg[2] or "Say a greeting, in a few different languages from around the world. "
+-- Description: Run a request through a (background) sub-agent, capturing the agent log in a sqlite database.
+-- Param: prompt_text - The prompt to send to orchard-io [string] [required]
+-- Param: thread_id - The ID of the sub-agent conversation thread [string] [optional]
+-- Param: wait - Wait for sub-agent to complete the task (default:false) [boolean] [optional]
+-- Param: job_id - unused, keep empty. [string] [optional]
+-- Feature: job_id
+-- Feature: wait
+local prompt_text = arg[1] or "Say a greeting, in a few different languages from around the world. "
+local thread_id = (arg[2] and arg[2] ~= "") and arg[2] or "testing"
 local command = 'NO_COLOR=1 orchard-io -qqq -db --think false --thread ' .. thread_id
 local handle = io.popen(command, 'w')
 if handle then
