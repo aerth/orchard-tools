@@ -30,6 +30,7 @@ echo "$rg output:" 1>&2
 set -x
 $rg "${flags[@]}" "${additional_flags[@]}" || {
 	code=$?
+	set +x
 	echo "Exit code $code -- Maybe no results found."
 	exit $code
 }
