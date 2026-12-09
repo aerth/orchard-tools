@@ -45,7 +45,7 @@ case "$(basename "$target")" in
 esac
 
 allowed=false
-for dir in "$base" "$parent/orchard" "$parent/orchard-tui" "$parent/otools"; do
+for dir in "$base" "$parent/orchard" "$parent/orchard-tui" "$parent/otools" "/tmp/"; do
   if ! resolved_dir="$(realpath -e -- "$dir" 2>/dev/null)"; then
     continue
   fi
