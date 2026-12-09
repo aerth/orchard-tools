@@ -1,48 +1,54 @@
 #!/bin/bash
 # Description: Use a sub-agent to complete a task.
-# Param: prompt - The complete and unabbreviated prompt, that contains everything necessary for the sub-agent to complete the task [string] [required]
-# Param: wait - Wait for sub-agent to complete the task (default 'false') [boolean] [optional]
-# Param: job_id - unused, keep empty. [string] [optional]
+# Param: prompt - The complete and unabbreviated prompt, that contains everything necessary for the sub-agent to complete the task, must be longer than 40 char. [string] [required]
+# Param: reasoning_level - Reasoning level: one of 'none', 'low', 'medium', 'high', 'xhigh' [string] [optional]
 # Feature: job_id
 # Feature: wait
+# Feature: bgdir
+echo sub-agent args: "${@@Q}"
 if [[ -z "$1" ]]; then
 	echo "Error: missing 'prompt' parameter"
 	exit 1
 fi
-prompt=$1
-waitfor=$2
-if [[ -z $waitfor ]]; then
-	waitfor=true ## TODO: this is reversed in orchard-ai!
+if [[ -z "$ORCHARD_DEPTH" ]]; then
+	ORCHARD_DEPTH=0
 fi
-export LLM_THINK=high
-job_id=$3
+if [[ $ORCHARD_DEPTH -gt 5 ]]; then
+	echo "Error: maximum depth of 5 subagents reached"
+	exit 1
+fi
+prompt=$1
+think=${2:-none}
+job_id=${TOOLARG_JOB_ID}
 if [[ -z $job_id ]]; then
+	echo "Error: job id not provided by orchard system."
+	exit 2
 	job_id=$(uuidgen)
 fi
+export ORCHARD_ENV=subagent
 export ORCHARD_DB=${PWD}/tmp/subagents.db
-mkdir -p tmp
-logfile=/tmp/subagent.log
-output_file="/tmp/orchard.subagent.${job_id}.txt"
+export LLM_THINK=${think}
+logfile="${TOOLARG_BGDIR:-.}/working.log"
+output_file="tmp/bg/${job_id}/output.txt"
 prompt_size=$(($(wc -c <<<"$prompt"))) || exit 1
 if [[ $prompt_size -lt 40 ]]; then
 	echo "Error: need detailed 'prompt' parameter (> 40 chars, got $prompt_size)"
 	echo prompt="$prompt"
 	exit 1
 fi
-
-runit() {
-	nohup sh -c "NO_COLOR=1 orchard-io -db --log-level warn --thread \"$job_id\" <<<\"$prompt\" 1>\"$output_file\" 2>>\"$logfile\" &" &
-}
-
-echo "Background job starting: $job_id"
-# all log to logfile, all db too
-runit &
-#(NO_COLOR=1 orchard-io -db --log-level warn --thread "$job_id" <<<"$prompt" 2>&1 >"$logfile") &
-echo "Created job_id: $job_id"
-echo "Using sqlite, chat_messages table, WHERE thread = '$job_id' ORDER BY created_at ASC;, db file: ${ORCHARD_DB}"
-echo "Log file: $logfile"
-echo "Final output will be in output file: $output_file"
-echo "Depending on the complexity of the prompt, this may take a while. Output file will be empty until then."
-echo "You must read the output file to see the final result."
-disown
+t1=$(date +%s)
+mkdir -p "tmp/bg/${job_id}"
+echo "Running sub-agent: $job_id at $(date)"
+#echo "Prompt: $prompt"
+NO_COLOR=1 orchard-io --hide-tools -1 -think "$think" -e subagent -db -v --log-level warn --thread "$job_id" <<<"$prompt" 6>>"$logfile" 2> >(tee -a "$logfile" >>/dev/tty) | tee -a "$output_file"
+ec=$?
+if [[ $ec -ne 0 ]]; then
+	env | grep -e ORCHARD -e TOOLARG
+	sleep 1
+	echo
+	echo "sub-agent run failed after $(($(date +%s) - t1)) seconds, exit code $ec"
+	exit 0 # 0
+fi
+echo
+echo "sub-agent run completed after $(($(date +%s) - t1)) seconds"
 exit 0
