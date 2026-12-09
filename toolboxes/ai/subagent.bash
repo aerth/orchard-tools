@@ -28,8 +28,8 @@ fi
 export ORCHARD_ENV=subagent
 export ORCHARD_DB=${PWD}/tmp/subagents.db
 export LLM_THINK=${think}
-logfile="${TOOLARG_BGDIR:-.}/working.log"
-output_file="tmp/bg/${job_id}/output.txt"
+logfile="${TOOLARG_BGDIR:-.}/${job_id}working.log"
+output_file="${TOOLARG_BGDIR:-.}/${job_id}/output.txt"
 prompt_size=$(($(wc -c <<<"$prompt"))) || exit 1
 if [[ $prompt_size -lt 40 ]]; then
 	echo "Error: need detailed 'prompt' parameter (> 40 chars, got $prompt_size)"
@@ -37,7 +37,7 @@ if [[ $prompt_size -lt 40 ]]; then
 	exit 1
 fi
 t1=$(date +%s)
-mkdir -p "tmp/bg/${job_id}"
+mkdir -p "${TOOLARG_BGDIR:-.}/${job_id}"
 echo "Running sub-agent: $job_id at $(date)"
 #echo "Prompt: $prompt"
 NO_COLOR=1 orchard-io --hide-tools -1 -think "$think" -e subagent -db -v --log-level warn --thread "$job_id" <<<"$prompt" 6>>"$logfile" 2> >(tee -a "$logfile" >>/dev/tty) | tee -a "$output_file"
