@@ -45,3 +45,18 @@ In this directory are the source files for the tools you are currently running a
 ## Scratch space
 
 You may use ./tmp/ as a temporary scratch directory. Do not clean up after yourself.
+
+## JSON spec files and Binary Executable Tools
+
+A neighbor spec file is a file with the same name, but with a `.spec.json` extension with a normal tool spec.
+
+A program may be used as a tool, but it requires a neighbor spec file. Not all programs will work properly as tools, and will still require a bash/python wrapper.
+
+A script may also use a spec file, omitting extension: `(foo.py + foo.spec.json)`
+
+For a hypothetical `toolboxes/basic/read_file` binary executable tool, the spec file might look like this:
+
+toolboxes/basic/read_file.spec.json
+```json
+{"name": "read_file", description: "Reads a file", params: [{"name": "file_path", description: "The path to the file to read", type: "string", required: true}]}
+```
