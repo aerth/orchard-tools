@@ -2,63 +2,54 @@
 
 Collection of tools for [Orchard](https://github.com/aerth/orchard).
 
-Some, such as [web_search](./toolboxes/web/web_search.bash) and [scrape_website](./toolboxes/web/scrape_website.bash), require environmental variables to be placed in a .env file.
+Some, such as [web_search](./toolboxes/web/web_search.bash) and [telegram](./toolboxes/notifications/telegram.bash), require environmental variables to be placed in a .env file.
 
 Create a `${ORCHARD_TOOLS}/.env` file that contains BRAVE_API_KEY.
 
-You can move some tools to ./disabled/, which will be ignored by Orchard.
+You can move tools to ./disabled/, which will be ignored by Orchard.
 
-Others might require programs to be installed, such as `sqlite` or `bat`.
+Others might require programs to be installed, such as `sqlite` or `bat`, or `bc`.
 
 ## install and use
 
 First, get orchard interface, such as [orchard-tui](https://github.com/aerth/orchard-tui) then clone [this repo](https://github.com/aerth/orchard-tools) to `~/src/otools`.
 
-
-Set the `ORCHARD_TOOLS` environmental variable to the path where your tools live.
-
-Orchard automatically reads the directory and scans the scripts into "tools", using the description, and parameter descriptions at the top of each script file.
-
 ```bash
-# get orchard-tui
+# compile and install orchard-tui
 GOBIN=$HOME/bin go install -v github.com/aerth/orchard-tui@latest
 # clone this starter repo
 git clone https://github.com/aerth/orchard-tools ~/src/otools
 ```
 
+Set the `ORCHARD_TOOLS` environmental variable to the path where your tools live.
+
+Example `~/.config/orchard/env` file
+
+```bash
+ORCHARD_TOOLS=~/src/otools
+ORCHARD_DB=~/.local/state/orchard/orchard.db
+LLM_HOST=...
+LLM_MODEL=...
+LLM_API_KEY=...
+```
+
+Orchard automatically reads the `$ORCHARD_TOOLS` directory, scans the scripts into "tools" using the "tool description" and "parameter descriptions" at the top of each script file.
+
 If you want, run with only a subset of tools:
 
 ```bash
-export ORCHARD_TOOLS=~/src/otools
 orchard-tui --tool read_file_v2,find_file,grep,edit_replace,apply_patch_id
 ```
 
 
 ## toolboxes
 
-Run orchard-tui using this toolbox, using a database for persistence:
+Run orchard-tui using this toolbox
 
 ```bash
 git clone https://github.com/aerth/orchard-tools ~/src/otools
-ORCHARD_TOOLS=~/src/otools orchard-tui -db /tmp/chat.db --bash
+ORCHARD_TOOLS=~/src/otools orchard-tui
 ```
-
-Prompt: _"Read /tmp/chat.db and tell me what was the first message in the database?"_
-
-The agent should start calling the [sqlite_select](./toolboxes/sqlite_select.bash) tool..
-
-```json
-{"id":"call_dazemwoy","index":0,"type":"function","function":{"name":"sqlite_select","arguments":"{\"db_path\":\"/tmp/chat.db\",\"query\":\"PRAGMA table_info(chat_messages);\"}"}}
-```
-
-```json
-{"id":"call_mj50318r","index":0,"type":"function","function":{"name":"sqlite_select","arguments":"{\"db_path\":\"/tmp/chat.db\",\"query\":\"SELECT content FROM chat_messages ORDER BY created_at ASC LIMIT 1;\"}"}}
-
-```
-
-Bot: _The first message in the database was: "Read /tmp/chat.db and tell me what was the first message in the database?"_
-
-(true!)
 
 ## runtime customization
 
@@ -87,13 +78,14 @@ These are parsed at startup, for toolcall args (object/map) to be parsed as posi
 Some tools you might want to implement in python for whatever reason.
 The python scripts must have the spec comment lines like the bash scripts.
 
+Orchard will use .venv/bin/python to run the python scripts.
 After cloning this repo, enter the dir and initialize a virtual env at .venv
 
 ```bash
 uv venv
 ```
 
-You may use python3 venv instead:
+You may use python3 venv instead, but the venv path must be `.venv` (with a dot):
 
 ```bash
 python -m venv .venv
@@ -102,7 +94,10 @@ python -m venv .venv
 ## Subject to change
 
 [This toolbox repository](https://github.com/aerth/orchard-tools) might change, and tool scripts might be added or removed.
-Clone and write tool scripts to make your own stable toolbox, with tools for your specific workflows.
+Clone the repo and write tool scripts to make your own stable toolbox, with tools for your specific workflows.
+
+You may maintain multiple toolbox directories on your machine, this repo is only a starting point.
+One agent might use one toolbox, another agent might use another toolbox. Or, a single agent might use multiple toolboxes (use `:` separator).
 
 ## Contributing
 
