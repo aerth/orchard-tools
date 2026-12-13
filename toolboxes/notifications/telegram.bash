@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Description: Send a Telegram notification to the user to get their attention
 # Param: markdown_text - The message content in markdown format [string] [required]
-
+# Feature: env:TG_TOKEN,TG_CHAT_ID
 markdown_text="${1:-No message provided}"
 
 if [[ -z "$TG_TOKEN" ]] || [[ -z "$TG_CHAT_ID" ]]; then

@@ -2,7 +2,7 @@
 # Description: Create new text file
 # Param: path - File path to create [string] [required]
 # Param: new_text - Exact file text [string] [required]
-
+# Feature: perm:write
 set -u
 
 if [[ $# -ne 2 ]]; then

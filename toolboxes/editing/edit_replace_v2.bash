@@ -3,7 +3,8 @@
 # Param: path - Existing file path to edit [string] [required]
 # Param: old_text - Smallest Possible Chunk of Unique Text to search (will be removed); [string] [required]
 # Param: new_text - Replacement text (will replace old_text) [string] [required]
-
+# Feature: path:patch,diff
+# Feature: perm:write
 set -u
 
 if [[ $# -ne 3 ]]; then

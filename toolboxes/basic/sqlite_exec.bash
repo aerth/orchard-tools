@@ -2,7 +2,7 @@
 # Description: Execute an SQL query on a SQLite database and return formatted results.
 # Param: db_path - Path to the SQLite database file [string] [required]
 # Param: query - The SQL query to execute [string] [required]
-
+# Feature: path:sqlite3
 set -euo pipefail
 
 # 1. Validate dependencies

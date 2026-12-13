@@ -2,7 +2,7 @@
 # Description: Perform a web search to get up-to-date real-world information.
 # Param: query - The search query string (avoid internal text) [string] [required]
 # Param: count - Number of results to return (default: 10) [integer] [optional]
-
+# Feature: env:BRAVE_API_KEY
 set -euo pipefail
 
 # 1. Validate dependencies

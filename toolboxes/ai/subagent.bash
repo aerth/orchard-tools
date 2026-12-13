@@ -5,6 +5,7 @@
 # Feature: job_id
 # Feature: wait
 # Feature: bgdir
+# Feature: path:orchard-io
 echo sub-agent args: "${@@Q}"
 if [[ -z "$1" ]]; then
 	echo "Error: missing 'prompt' parameter"

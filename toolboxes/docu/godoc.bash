@@ -2,6 +2,7 @@
 # Description: Use go doc command to know the exact details for a Go library package
 # Param: args - Arguments for the 'go doc ...' [string] [required]
 # Param: reason - Purpose for this query, short but detailed text. [string] [required]
+# Feature: path:go
 read -ra args <<<"$1"
 reason=$2
 doc=$(go doc "${args[@]}")

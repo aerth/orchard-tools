@@ -2,6 +2,7 @@
 # Description: Apply a patch to a file based on its patch_id.
 # Param: path - File path to edit [string] [required]
 # Param: patch_id - Exact uuid for patch to apply [string] [required]
+# Feature: perm:write
 set -u
 
 # 1. Capture arguments

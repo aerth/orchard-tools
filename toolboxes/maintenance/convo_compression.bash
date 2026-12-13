@@ -5,6 +5,7 @@
 # Param: thread_id - Conversation ThreadID (auto, not provided by llm) [string] [required]
 # Feature: database
 # Feature: thread_id
+# Feature: path:sqlite3
 
 query=$1
 database=$2
