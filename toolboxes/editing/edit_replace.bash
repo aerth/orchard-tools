@@ -190,5 +190,5 @@ echo '```'
 echo
 echo "PATCH_ID=${PATCH_ID}"
 echo "Patch file created but has not yet been applied. The file is still not modified."
-echo "To apply the patch to the file, use apply_patch_id to apply it cleanly, otherwise make a new edit."
+echo "To apply the patch to the file, use the 'apply_patch_id' tool function to apply it cleanly, otherwise this will be discard."
 echo "Review the above diff that was created. Only apply if it targets the exact change with no un-intended deletions."
