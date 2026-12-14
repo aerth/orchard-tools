@@ -14,7 +14,7 @@ fi
 size=$(wc -c <<<"$doc")
 if [[ $size -gt 1024 ]]; then
   echo "go doc output was too big... summarizing"
-  summary=$(orchard-io --tool none -qqq --replace-system "You are summarizer. Summarize the text. Reason: $reason" <<<"$doc")
+  summary=$(orchard-io --tool none -qqq --mode 2 --system "You are summarizer. Summarize the text. Reason: $reason" <<<"$doc")
   echo "$doc | head -n 200"
   echo "go doc output was too big... summary:"
   echo "$summary"
