@@ -3,12 +3,17 @@
 Collection of tools for [Orchard](https://github.com/aerth/orchard).
 
 Some, such as [web_search](./toolboxes/web/web_search.bash) and [telegram](./toolboxes/notifications/telegram.bash), require environmental variables to be placed in a .env file.
+Others might require programs to be installed, such as `sqlite` or `sed`, or `bc`.
 
-Create a `${ORCHARD_TOOLS}/.env` file that contains BRAVE_API_KEY.
+Latest versions of Orchard support filter features (`Feature: path:command_name` and `Feature: env:SOME_VAR`), to auto-filters tools so your llm will not see tools that are not available.
 
-You can move tools to ./disabled/, which will be ignored by Orchard.
+For each tool that requires environmental variables, the `.env` file should be placed in the same directory as the script.
 
-Others might require programs to be installed, such as `sqlite` or `bat`, or `bc`.
+Orchard automatically reads the `$ORCHARD_TOOLS` directory, scans the script into "tools" using the "tool description" and "parameter descriptions" at the top of each script file. "Feature" lines modify the tool's capabilities.
+
+You can move tools to a ./disabled/ directory, which will be ignored by Orchard.
+
+Note: *Since **this** toolbox directory contains `./toolboxes/`, other top-level directories are not scanned.*
 
 ## install and use
 
@@ -21,7 +26,11 @@ GOBIN=$HOME/bin go install -v github.com/aerth/orchard-tui@latest
 git clone https://github.com/aerth/orchard-tools ~/src/otools
 ```
 
-Set the `ORCHARD_TOOLS` environmental variable to the path where your tools live.
+
+
+## configure 
+
+Set the `ORCHARD_TOOLS` environmental variable to the path where your tools live. There is no default.
 
 Example `~/.config/orchard/env` file
 
@@ -33,14 +42,7 @@ LLM_MODEL=...
 LLM_API_KEY=...
 ```
 
-Orchard automatically reads the `$ORCHARD_TOOLS` directory, scans the scripts into "tools" using the "tool description" and "parameter descriptions" at the top of each script file.
-
-If you want, run with only a subset of tools:
-
-```bash
-orchard-tui --tool read_file_v2,find_file,grep,edit_replace,apply_patch_id
-```
-
+Create a `${ORCHARD_TOOLS}/web/.env` file that contains `BRAVE_API_KEY=...` to keep it separate from other tools.
 
 ## toolboxes
 
