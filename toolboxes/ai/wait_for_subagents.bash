@@ -1,21 +1,30 @@
 #!/bin/bash
 # Description: wait for existing sub-agents to finish their work
 # Param: subagent_id - required UUID to wait for the job to be finished [string] [required]
-# Param: jobs_list - list of jobs that exist, ignore. [hidden] [optional]
-# Param: job_id - unused, keep empty. [hidden] [optional]
 # Feature: jobs_list
-# Feature: job_id
 # Feature: path:orchard-io
-echo "All Current Jobs: $2"
-echo "Waiting for job: $1"
-grep -q "$1" <<< "$2" || exit 0
+jobs_list=${TOOLARG_JOBS_LIST:-}
+wait_for_job_id=$1
+if [[ -z "$wait_for_job_id" ]]; then
+	echo "All Current Jobs: ${jobs_list}"
+	echo "Error: missing 'subagent_id' parameter" >&2
+	exit 1
+fi
+echo "Waiting for job: ${wait_for_job_id}"
+grep -q "${wait_for_job_id}" <<<"${jobs_list}" || {
+	echo "All Current Jobs: ${jobs_list}"
+	echo "Warning: Did not find Job, will check further..."
+}
 t1=$(date +%s)
-orchard-io --wait-for-job "${1}"
-echo "Job finished: $1"
-echo "Waited for: $(( $(date +%s) - t1 )) seconds"
-echo -e '\n\n\n\n---\n'
-echo "Output of job ${1}:"
-orchard-io --print-job-output "${1}" | tee -a /dev/tty
-echo -e '\n---\n\n\n\n'
-set -u
-
+orchard-io --log-level debug --wait-for-job "${wait_for_job_id}" |& tee -a /tmp/subagent.log
+ec=$?
+if [[ $ec -ne 0 ]]; then
+	echo "Waiting for job failed: code $?"
+	exit 1
+fi
+echo "Job finished: ${wait_for_job_id}"
+echo "Waited for: $(($(date +%s) - t1)) seconds"
+#echo -e '\n\n\n\n---\n'
+#echo "Output of job ${wait_for_job_id}:"
+#orchard-io --print-job-output "${wait_for_job_id}" | tee -a /dev/tty
+#echo -e '\n---\n\n\n\n'
