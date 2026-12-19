@@ -65,11 +65,11 @@ test -e "${rel_path}" || {
 }
 echo -n "Contents of file ${rel_path@Q} (with line numbers)"
 if [[ -n "$line_range" ]]; then
-	args+=(-r "$line_range")
-	echo -n " Line range ${line_range@Q}"
+	sedlines=$(echo "$line_range" | sed 's/[^0-9]/,/g; s/,,*/,/g')
+	echo -n " Line range ${sedlines@Q}"
 	echo
 	echo ================
-	cat -n "$target" | sed -n "$(echo "$line_range" | tr ':' ',')p"
+	cat -n "$target" | sed -n "${sedlines}p"
 	echo ================
 else
 	echo -n " Showing all lines ($(wc -l "$target" | awk '{print $1}'))"
@@ -78,4 +78,3 @@ else
 	cat -n "$target"
 	echo ================
 fi
-#bat "${args[@]}" "$target"
