@@ -6,3 +6,4 @@ if [[ $# -lt 1 || -z "$1" ]]; then
 	exit 1
 fi
 sleep "$1"
+echo "Sleeping completed, time is now $(date)"
