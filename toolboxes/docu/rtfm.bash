@@ -2,6 +2,7 @@
 # Description: Read a man page for a program, library, or look up documentation.
 # Param: keyword - The keyword to search for, such as `atoi` or `mpc`  [string] [required]
 # Param: focus - A natural-language explanation (255-4096 characters) of what you are looking for in this manual page, used for finding and summarizing large manuals [string] [required]
+# Feature: path:man
 name="${1:-}"
 reason="${2:-}"
 [ -z "$name" ] && {
