@@ -21,7 +21,7 @@ if [[ -z "$DB_PATH" || -z "$QUERY" ]]; then
 fi
 
 if [[ ! -f "$DB_PATH" ]]; then
-    echo "Error: Database file '$DB_PATH' not found." >&2
+    echo "Error: Database file '$DB_PATH' not found. To create a new database, touch the file first or ask the user to create it." >&2
     exit 1
 fi
 
