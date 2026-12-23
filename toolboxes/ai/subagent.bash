@@ -35,11 +35,22 @@ if [[ -z $job_id ]]; then
 	exit 2
 	job_id=$(uuidgen)
 fi
+SUBAGENTENV=subagent
+if [[ ! -e ~/.config/orchard/env.${SUBAGENTENV} ]]; then
+	echo "Error: subagent env file does not exist. Tell user to set up subagent env file"
+	exit 1
+fi
+orchard_flags=(
+    --hide-tools -1
+	-think "$think"
+	-e ${SUBAGENTENV}
+	-db -v --log-level warn
+	--thread "$job_id"
+)
 export ORCHARD_DB=${PWD}/tmp/subagents.db
 if [[ -n "$think" ]]; then
 	export LLM_THINK=${think}
 fi
-#logfile="${TOOLARG_BGDIR:-.}/${job_id}/working.log"
 output_file="${TOOLARG_BGDIR:-.}/${job_id}/output.txt"
 logfile=/tmp/subagent.log
 prompt_size=$(($(wc -c <<<"$prompt"))) || exit 1
@@ -52,7 +63,7 @@ t1=$(date +%s)
 mkdir -p "${TOOLARG_BGDIR:-.}/${job_id}"
 echo "Running sub-agent: $job_id at $(date)"
 # run with 'subagent' env
-NO_COLOR=1 orchard-io --hide-usage --hide-tools -1 -think "$think" -e subagent -db -v --log-level warn --thread "$job_id" <<<"$prompt" 6>>"$logfile" 2>>"$logfile" >"$output_file"
+NO_COLOR=1 orchard-io "${orchard_flags[@]}" <<<"$prompt" 6>>"$logfile" 2>>"$logfile" >"$output_file"
 ec=$?
 if [[ $ec -ne 0 ]]; then
 	echo
