@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Description: Edit a text file, by search and replace. Only one change will be made. Use smallest old_text possible.
 # Param: path - Existing file path to edit [string] [required]
-# Param: old_text - Smallest Possible Chunk of Unique Text to search (will be removed); [string] [required]
+# Param: old_text - Smallest Possible Chunk of Unique Text to search (will be removed), pro tip: dont start your old_text with space/tab chars. [string] [required]
 # Param: new_text - Replacement text (will replace old_text) [string] [required]
 # Feature: path:patch,diff,uuidgen
 # Feature: perm:write
