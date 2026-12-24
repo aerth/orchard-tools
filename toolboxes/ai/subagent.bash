@@ -1,12 +1,12 @@
 #!/bin/bash
-# Description: Use a sub-agent to complete a task. The work is logged, and output is saved to disk. If the intention is to generate text (summarize file or find bugs etc), prompt *should not* contain filename to write text ouput to, the output is captured and saved to file automatically/opaquely.
+# Description: Use a sub-agent to complete a task.
 # Param: prompt - The complete and unabbreviated prompt, that contains everything necessary for the sub-agent to complete the task, must be longer than 40 char. [string] [required]
-# Param: reasoning_level - Reasoning level: one of 'none', 'low', 'medium', 'high', 'xhigh' [string] [optional]
+# Param: reasoning_level - Reasoning level: one of 'none', 'low', 'medium', 'high' (default: 'none') [string] [optional]
 # Feature: job_id
 # Feature: background
 # Feature: bgdir
 # Feature: path:orchard-io
-echo sub-agent args: "${@@Q}"
+echo sub-agent args: "${@@Q}" 1>>/tmp/subagent.log
 export NOCOLOR=1
 if [[ -z "$1" ]]; then
 	echo "Error: missing 'prompt' parameter"
@@ -41,13 +41,13 @@ if [[ ! -e "$SUBAGENTENV" ]] && [[ ! -e ~/.config/orchard/env.${SUBAGENTENV} ]];
 	exit 1
 fi
 orchard_flags=(
-    --hide-tools -1
+	--hide-tools -1
 	-think "$think"
 	-e ${SUBAGENTENV}
 	-db -v --log-level warn
-	--thread "$job_id"
+	--thread "$job_id" # unique convo thread for this job
 )
-export ORCHARD_DB=${PWD}/tmp/subagents.db
+export ORCHARD_DB=${PWD}/tmp/subagents.db # shared with other subagents
 if [[ -n "$think" ]]; then
 	export LLM_THINK=${think}
 fi
