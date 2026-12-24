@@ -1,6 +1,8 @@
 #!/bin/bash
 # Description: Start playing a movie (casted onto our physical monitor)
 # Param: item_id - movie ID (from grep_our_movies tool, looks like "abcde1234abc123" or the string "random") [string] [required]
+# Feature: env:ORCHARD_JELLYFIN_SERVER
+# Feature: env:ORCHARD_JELLYFIN_TOKEN
 toolenvfile="${ORCHARD_TOOLS:-.}/.env"
 source $toolenvfile || exit 4
 server=${ORCHARD_JELLYFIN_SERVER}

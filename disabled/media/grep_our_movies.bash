@@ -1,11 +1,9 @@
 #!/bin/bash
 # Description: search our networked movie library, by title
 # Param: pattern - short SIMPLE query such as vampire or space without quotes or symbols [string] [required]
-# Param: full - leave blank or use 'full' for more data [string] [optional]
-
-#toolenvfile=$(realpath "$(dirname "$(readlink -f "$0")")/../../.env")
-toolenvfile="${ORCHARD_TOOLS:-.}/.env"
-source $toolenvfile || exit 4
+# Param: output_format - leave blank. or, use 'json' if debug data is needed [string] [optional]
+# Feature: env:ORCHARD_JELLYFIN_SERVER
+# Feature: env:ORCHARD_JELLYFIN_TOKEN
 server=${ORCHARD_JELLYFIN_SERVER}
 token=${ORCHARD_JELLYFIN_TOKEN}
 user_id=${ORCHARD_JELLYFIN_USER}
@@ -110,8 +108,10 @@ jellyfin_collection() {
 }
 
 main() {
-	raw_items=$(jellyfin_items "${1}" | jq -c '.Items')
-	raw_keywords=$(jellyfin_keyword_search "${1}" | jq -c '.Items')
+	query="$1"
+	full="${2:-}"
+	raw_items=$(jellyfin_items "${query}" | jq -c '.Items')
+	raw_keywords=$(jellyfin_keyword_search "${query}" | jq -c '.Items')
 	echo 1>&2
 	gum log -l info "Found $(echo "$raw_items" | jq -c .[] | wc -l) matches by name"
 	gum log -l info "Found $(echo "$raw_keywords" | jq -c .[] | wc -l) matches by keyword"
@@ -137,7 +137,7 @@ main() {
 
 	# Convert the stream of raw single lines back into a JSON array, unique them, and sort them
 	#	echo "$all_outputs" | jq -s -c 'unique_by(.Id) | sort_by(.ProductionYear? // 0, .CommunityRating? // 0)[] | {Name, Overview, ProductionYear, CommunityRating, Type, Genres, Tags, Taglines, Id, Width: .MediaSources[0].MediaStreams[0].Width, Height: .MediaSources[0].MediaStreams[0].Height, FileName: (.MediaSources[0].Path | split("/") | last)}'
-	if [ "$2" == "json" ]; then
+	if [ "${full}" == "json" ]; then
 		echo "$all_outputs" | jq -c .
 		exit $?
 	fi
