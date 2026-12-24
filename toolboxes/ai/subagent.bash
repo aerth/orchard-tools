@@ -35,8 +35,8 @@ if [[ -z $job_id ]]; then
 	exit 2
 	job_id=$(uuidgen)
 fi
-SUBAGENTENV=subagent
-if [[ ! -e ~/.config/orchard/env.${SUBAGENTENV} ]]; then
+SUBAGENTENV="${SUBAGENTENV:-subagent}"
+if [[ ! -e "$SUBAGENTENV" ]] && [[ ! -e ~/.config/orchard/env.${SUBAGENTENV} ]]; then
 	echo "Error: subagent env file does not exist. Tell user to set up subagent env file"
 	exit 1
 fi
