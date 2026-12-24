@@ -3,6 +3,7 @@
 # Param: url - Target URL to scrape, must not be weird. [string] [required]
 # Param: raw_html - Don't extract text, in case you need to analyze HTML directly. [boolean] [optional]
 # Feature: path:curl
+# Feature: path:html2text
 # Human Usage: scrape_webpage.bash <url> [raw_html]
 url="${1:-}"
 raw_html="${2:-}"

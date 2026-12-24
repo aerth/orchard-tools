@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Description: Perform a web search to get up-to-date real-world information.
 # Param: query - The search query string (avoid internal text) [string] [required]
-# Param: count - Number of results to return (default: 10) [integer] [optional]
+# Param: count - Number of results to return (default: 20) [integer] [optional]
 # Feature: env:BRAVE_API_KEY
 set -euo pipefail
 
@@ -19,7 +19,7 @@ fi
 
 # 3. Parse parameters
 QUERY="${1:-}"
-COUNT="${2:-10}"
+COUNT="${2:-20}"
 [[ -z "$QUERY" ]] && {
 	echo "Usage: $0 <query> [count]" >&2
 	exit 1
@@ -47,11 +47,11 @@ body=$(echo "$response" | sed '$d' | jq)
 	exit 1
 }
 [[ $exitcode -ne 0 ]] && {
-  echo "Error: exit code $exitcode"
+	echo "Error: exit code $exitcode"
 }
 [[ -n $body ]] || {
-  exit 0
+	exit 0
 }
 echo "Results for $QUERY"
-echo "$body" | jq .web.results | jq '.[]' | jq '{title, url, description}'
+echo "$body" | jq '.web.results // [] | .[] | {title, url, description}'
 echo -e "\n\nIf the results are not relevant, use a different query or search operators."
