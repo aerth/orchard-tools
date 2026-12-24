@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Description: Read a text file (with line numbers, uses bat)
 # Param: path - Path to file to read [string] [required]
-# Param: line_range - Lines to read ("30:40" or ":40" or "40:") [string] [optional]
+# Param: line_range - Line range to read ("30:40" or "1:40" or "40:") [string] [optional]
 if [[ $# -lt 1 || -z "$1" ]]; then
 	echo "Error: missing 'path' argument" >&2
 	exit 1
@@ -64,6 +64,11 @@ test -e "${rel_path}" || {
 	exit 0
 }
 echo -n "Contents of file ${rel_path@Q} (with line numbers)"
+## check line_range has aa range, not single number
+if [[ "$line_range" =~ ^[0-9]+$ ]]; then
+  end=$(wc -l "$target" | awk '{print $1}')
+  line_range="${line_range}:$end"
+fi
 if [[ -n "$line_range" ]]; then
 	sedlines=$(echo "$line_range" | sed 's/[^0-9]/,/g; s/,,*/,/g')
 	echo -n " Line range ${sedlines@Q}"
