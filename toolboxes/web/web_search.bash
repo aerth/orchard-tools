@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Description: Perform a web search to get up-to-date real-world information.
+# Description: Perform a web search to get URLs and description for a given query.
 # Param: query - The search query string (avoid internal text) [string] [required]
 # Param: count - Number of results to return (default: 20) [integer] [optional]
 # Feature: env:BRAVE_API_KEY
