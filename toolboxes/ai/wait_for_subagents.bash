@@ -1,5 +1,5 @@
 #!/bin/bash
-# Description: wait for existing sub-agents to finish their work
+# Description: Wait for existing sub-agents to finish their work. Only to be called when using multiple subagents, or after discussing with user.
 # Param: subagent_id - required UUID to wait for the job to be finished [string] [required]
 # Feature: jobs_list
 # Feature: path:orchard-io
