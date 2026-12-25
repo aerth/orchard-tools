@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Description: Show latest encyclopedia page from grokipedia (by SpaceX AI), or search for matching results. Prefer this tool instead of web_search for encyclopedic knowledge.
-# Param: query_or_url - Search term/phrase (short) or full https://grokipedia.com/page/{page} URL [string] [required]
+# Param: query_or_url - Search term/phrase (short) or full /page/{page} URL [string] [required]
 # Feature: path:html2text
 # Feature: path:jq
 set -euo pipefail
@@ -14,6 +14,10 @@ if [[ -z "$query_or_url" ]]; then
 fi
 
 is_search=0
+if [[ $query_or_url == */page/* ]]; then
+	# allow /page/ or https://grokipedia.com/page/
+	[[ "$query_or_url" == http* ]] || query_or_url="https://grokipedia.com/page/$query_or_url"
+fi
 if [[ "$query_or_url" == http* ]]; then
 	# Case a: Full URL
 	if [[ "$query_or_url" != https://grokipedia.com/page/* ]]; then
