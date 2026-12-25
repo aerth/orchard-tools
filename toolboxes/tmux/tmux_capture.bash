@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Description: Capture the current visible pane output from a named tmux session.
-# Param: lines - Number of lines to capture from the visible pane [string] [optional]
+# Param: lines - Number of lines to capture from the visible pane [integer] [optional]
 
 sessionName="orchard"
 lines=$1
