@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Feature: path:git
 # Description: Quick git repo status: branch, ahead/behind, last commit, staged/unstaged/untracked files. Concise, run often.
 set -ue
 git rev-parse --git-dir >/dev/null 2>&1 || {
