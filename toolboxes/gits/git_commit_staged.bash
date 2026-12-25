@@ -16,10 +16,13 @@ fi
 	exit 1
 }
 files=$(git diff --cached --name-status | awk '{print $2}' | sort -u)
-# require not too many files
+# allow multiple files only if they are neighboring (same directory)
 if [[ $(echo "$files" | wc -l) -gt 1 ]]; then
-	echo "Error: too many files are staged to commit. Unstage some files first."
-	exit 1
+	dirs=$(echo "$files" | xargs -r -n1 dirname | sort -u)
+	if [[ $(echo "$dirs" | wc -l) -ne 1 ]]; then
+		echo "Error: staged files are in different directories. Unstage some files first."
+		exit 1
+	fi
 fi
 git rev-parse --git-dir >/dev/null 2>&1 || {
 	echo "Error: not a git repository"
