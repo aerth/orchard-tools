@@ -3,6 +3,7 @@
 # Description: Clone a git repository. Optional destination path; defaults to ./tmp/repo/${reponame}.
 # Param: repo_url - The repository URL or path to clone [string] [required]
 # Param: destination - Destination directory; defaults to ./tmp/repo/${reponame} [string] [optional]
+# Feature: perm:write
 set -ue
 [[ -n "${1:-}" ]] || {
 	echo "Error: missing 'repo_url' argument"

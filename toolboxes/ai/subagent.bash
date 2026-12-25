@@ -7,6 +7,7 @@
 # Feature: background
 # Feature: bgdir
 # Feature: path:orchard-io
+# Feature: perm:write
 echo sub-agent args: "${@@Q}" 1>>/tmp/subagent.log
 export NOCOLOR=1
 dumb_mode=${3:-false}

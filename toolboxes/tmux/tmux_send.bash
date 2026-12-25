@@ -2,6 +2,7 @@
 # Description: Send text input to a named tmux session (types it and presses Enter).
 # Param: text - The text to type into the session [string] [required]
 # Param: literal - Use literal mode (-l) to avoid special key interpretation [boolean] [optional]
+# Feature: perm:write
 
 sessionName="orchard"
 textInput=$1

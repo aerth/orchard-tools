@@ -2,6 +2,7 @@
 # Feature: path:git
 # Description: Commit the currently staged changes, with message commit_text. 50/72 rule for readability: titles capped at 50 characters, bodies use 72-character lines to remain centered within standard 80-column displays. Sub/directory: First line should explain the diff concisely. If the change is only bumping git sub-modules, the commit message should be short. Never start a commit message with 'feat:' or 'chore:', use the 'filename:' or 'path/filename:' or "path:" pattern.
 # Param: commit_text - The commit message. Never start with 'feat:'/'chore:', use 'path/filename:' or 'path:' pattern; first line explains the diff concisely; title <=50 chars, body lines <=72 chars (50/72 rule); short message for submodule bumps [string] [required]
+# Feature: perm:write
 set -ue
 if git diff --cached --quiet; then
   echo "Nothing is staged. Review the changes before staging."
