@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Feature: path:git
 # Description: Show the latest commit(s) with file changes (git show). Optional count of recent commits.
 # Param: n - Number of recent commits to show [integer] [optional]
 set -ue
