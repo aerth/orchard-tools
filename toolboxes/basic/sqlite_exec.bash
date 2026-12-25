@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Description: Execute an SQL query on a SQLite database and return formatted results.
+# Description: (Sqlite3) exec on a database file and return formatted results (see also sqlite_select for readonly).
 # Param: db_path - Path to the SQLite database file [string] [required]
 # Param: query - The SQL query to execute [string] [required]
 # Feature: path:sqlite3
