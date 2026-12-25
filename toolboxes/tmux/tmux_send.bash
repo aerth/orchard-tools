@@ -4,7 +4,8 @@
 # Param: literal - Use literal mode (-l) to avoid special key interpretation [boolean] [optional]
 
 sessionName="orchard"
-literal=$1
+textInput=$1
+literal=$2
 local_flag=""
 if [[ "$literal" == "true" ]]; then
 	local_flag="-l"
