@@ -1,13 +1,15 @@
 #!/bin/bash
-# Description: Use a sub-agent to complete a task.
-# Param: prompt - The complete and unabbreviated prompt, that contains everything necessary for the sub-agent to complete the task, must be longer than 40 char. [string] [required]
+# Description: Use a sub-agent to complete a single task unit.
+# Param: prompt - The complete and unabbreviated prompt, that contains everything necessary for the sub-agent to complete the single task unit, must be longer than 40 char. [string] [required]
 # Param: reasoning_level - Reasoning level: one of 'none', 'low', 'medium', 'high' (default: 'none') [string] [optional]
+# Param: dumb_mode - Only has read_file_v2 tool [boolean] [optional]
 # Feature: job_id
 # Feature: background
 # Feature: bgdir
 # Feature: path:orchard-io
 echo sub-agent args: "${@@Q}" 1>>/tmp/subagent.log
 export NOCOLOR=1
+dumb_mode=${3:-false}
 if [[ -z "$1" ]]; then
 	echo "Error: missing 'prompt' parameter"
 	exit 1
@@ -41,18 +43,20 @@ if [[ ! -e "$SUBAGENTENV" ]] && [[ ! -e ~/.config/orchard/env.${SUBAGENTENV} ]];
 	exit 1
 fi
 orchard_flags=(
-	--hide-tools -1
 	-think "$think"
 	-e ${SUBAGENTENV}
-	-db -v --log-level warn
+	-db -v --log-level info
 	--thread "$job_id" # unique convo thread for this job
 )
+if [[ $dumb_mode == true ]]; then
+  orchard_flags+=("--tool" "read_file_v2,list_files")
+fi
 export ORCHARD_DB=${PWD}/tmp/subagents.db # shared with other subagents
 if [[ -n "$think" ]]; then
 	export LLM_THINK=${think}
 fi
-output_file="${TOOLARG_BGDIR:-.}/${job_id}/output.txt"
 logfile=/tmp/subagent.log
+thinklog=/tmp/subagent.reasoning.log
 prompt_size=$(($(wc -c <<<"$prompt"))) || exit 1
 if [[ $prompt_size -lt 40 ]]; then
 	echo "Error: need detailed 'prompt' parameter (> 40 chars, got $prompt_size)"
@@ -60,7 +64,6 @@ if [[ $prompt_size -lt 40 ]]; then
 	exit 1
 fi
 t1=$(date +%s)
-mkdir -p "${TOOLARG_BGDIR:-.}/${job_id}"
 echo "Running sub-agent: $job_id at $(date)"
 # run with 'subagent' env, no setsid, no backgrounding (orchard loop handles bg)
 NO_COLOR=1 orchard-io "${orchard_flags[@]}" <<<"$prompt" 6>>"$logfile" 2>>"$logfile"
