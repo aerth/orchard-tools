@@ -25,4 +25,6 @@ git rev-parse --git-dir >/dev/null 2>&1 || {
 	echo "Error: not a git repository"
 	exit 1
 }
-git commit -m "$1"
+git commit -m "$1" || exit 1
+command -v lucky_commit >/dev/null 2>&1 && lucky_commit 4100 || true
+
