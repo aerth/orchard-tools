@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Feature: path:git
 # Description: Show git diff with extra context (-U15). Staged changes first, then Unstaged. One call shows all changes.
 set -ue
 git rev-parse --git-dir >/dev/null 2>&1 || {
