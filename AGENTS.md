@@ -25,6 +25,17 @@ Each Param has a name, description, type, and optional/required
 A Param's type (in brackets) can be a `string` or `integer` or `boolean`.
 A Param can be `[optional]` or `[required]`.
 
+## Feature lines
+
+`Feature:` lines modify a tool's capabilities and are managed opaquely by Orchard.
+`# Feature: path:command_name` requires the named command/binary to exist in PATH before the tool is exposed.
+`# Feature: env:SOME_VAR` requires one of the tool's .env files to define that variable.
+
+```bash
+# Feature: path:git
+# Feature: env:BRAVE_API_KEY
+```
+
 When creating a new script, check how the existing scripts look (head -n 10) to see the proper format for parsing arguments.
 
 Each tool should work when called from the script interpreter directly from any directory.
