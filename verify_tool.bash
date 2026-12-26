@@ -12,6 +12,15 @@
 #  2. Param headers (see pkg/toolboxes/parse.go)
 set -ue
 
+# QUIET when verifying 'all' or no args: suppress ok: lines
+QUIET=false
+if [[ $# -eq 0 || "$1" == "all" ]]; then
+	QUIET=true
+	set -- $(find toolboxes -mindepth 2 -type f \( -name '*.bash' -o -name '*.py' -o -name '*.lua' \) ! -path 'toolboxes/private/*' | sort)
+fi
+
+ok() { $QUIET || echo "$1"; }
+
 verify_tool() {
 	local tool="$1" status=0 bad w pname pline
 	[[ -f "$tool" ]] || {
@@ -19,9 +28,8 @@ verify_tool() {
 		return 1
 	}
 
-	# 1. Header checks
-	head -n 20 "$tool" | grep -q '^# Description: ' &&
-		echo "ok: Description line present" ||
+	# 1. Description check
+	head -n 20 "$tool" | grep -q '^# Description: ' ||
 		{
 			echo "FAIL: missing '# Description:' line"
 			status=1
@@ -39,11 +47,12 @@ verify_tool() {
 			status=1
 			continue
 		}
-		# type bracket word: string|integer|boolean|int|number|bool|float|double|decimal|array|list|hidden
+		# type bracket word: aliases per pkg/toolboxes/parse.go parseBracketWord
 		bad=""
-		for w in $(echo "${pline#*[}" | tr '][' '  ' | tr ' ' '\n' | grep -vE '^(optional|required)$' | grep -v '^$'); do
+		tail_brackets="$(echo "$pline" | grep -oE '\[[^]]*\]( \[[^]]*\])*$' || true)"
+		for w in $(echo "$tail_brackets" | tr '][' '  ' | tr ' ' '\n' | grep -vE '^(optional|required)$' | grep -v '^$'); do
 			case "$w" in
-			string | integer | boolean | bool | int | number | float | double | decimal | array | list | hidden) ;;
+			string | integer | boolean | int | number | bool | float | double | decimal | array | list | hidden) ;;
 			*) bad="$w" ;;
 			esac
 		done
@@ -60,21 +69,14 @@ verify_tool() {
 			status=1
 		fi
 	done < <(head -n 20 "$tool" | sed -n 's/^[[:space:]]*#\{1\}[[:space:]]*Param:[[:space:]]*\(.*\)/\1/p')
-	#echo "ok: param headers valid"
 
 	if [[ $status -eq 0 ]]; then
-		:
-		#echo "PASS: $tool"
+		ok "PASS: $tool"
 	else
 		echo "FAIL: $tool"
 	fi
 	return $status
 }
-
-# no args or 'all': verify every tool under ./toolboxes/
-if [[ $# -eq 0 || "$1" == "all" ]]; then
-	set -- $(find toolboxes -mindepth 2 -type f \( -name '*.bash' -o -name '*.py' -o -name '*.lua' \) ! -path 'toolboxes/private/*' | sort)
-fi
 
 status=0
 for tool in "$@"; do
